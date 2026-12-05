@@ -1,0 +1,21 @@
+{
+  "name": "titan-reactive-omni",
+  "version": "1.0.0",
+  "description": "Titan: Surgical cross-chain frontend supply-chain drainer quarantine powered by an on-chain neural network inside Reactive Omni.",
+  "license": "MIT",
+  "scripts": {
+    "compile": "npx hardhat compile",
+    "test": "npx hardhat test",
+    "verify:mlp": "npx hardhat run scripts/verify-mlp.mjs",
+    "start:api": "node server/index.mjs",
+    "deploy:live": "node scripts/deploy-live.mjs",
+    "dev:web": "npm --prefix web run dev",
+    "build:web": "npm --prefix web run build"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-ethers": "^3.0.8",
+    "chai": "^4.4.1",
+    "ethers": "^6.13.4",
+    "hardhat": "^2.22.17"
+  }
+}
