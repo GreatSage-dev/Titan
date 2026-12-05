@@ -9,8 +9,7 @@
     "verify:mlp": "npx hardhat run scripts/verify-mlp.mjs",
     "start:api": "node server/index.mjs",
     "deploy:live": "node scripts/deploy-live.mjs",
-    "dev:web": "npm --prefix web run dev",
-    "build:web": "npm --prefix web run build"
+    "verify:live": "node scripts/post-faucet-suite.mjs"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^3.0.8",
