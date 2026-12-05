@@ -35,29 +35,28 @@ async function main() {
   const vaultArt = loadArtifact("TitanRouterVault");
   const brainArt = loadArtifact("TitanReactiveBrain");
 
-  // 1. Deploy TitanRouterVault on Base Sepolia (84532)
+  // Step 1: Deploy TitanReactiveBrain FIRST on Reactive Lasna (5318007) with generous lREACT funding (1.0 lREACT)
+  const brainFactory = new ethers.ContractFactory(brainArt.abi, brainArt.bytecode, lasnaWallet);
+  const brain = await brainFactory.deploy(REACTIVE_SYSTEM_CONTRACT, {
+    value: ethers.parseEther("1.0"),
+  });
+  await brain.waitForDeployment();
+  const brainAddr = await brain.getAddress();
+  console.log("1. TitanReactiveBrain (Reactive Lasna):", brainAddr);
+
+  // Step 2: Deploy TitanRouterVault on Base Sepolia (84532) authorizing brainAddr as callbackSender_
   const vaultFactory = new ethers.ContractFactory(vaultArt.abi, vaultArt.bytecode, baseWallet);
-  const vault = await vaultFactory.deploy(BASE_SEPOLIA_CALLBACK_PROXY, baseWallet.address, {
-    value: ethers.parseEther("0.005"),
+  const vault = await vaultFactory.deploy(BASE_SEPOLIA_CALLBACK_PROXY, brainAddr, {
+    value: ethers.parseEther("0.015"),
   });
   await vault.waitForDeployment();
   const vaultAddr = await vault.getAddress();
-  console.log("TitanRouterVault (Base Sepolia):", vaultAddr);
+  console.log("2. TitanRouterVault (Base Sepolia):", vaultAddr);
 
-  // 2. Deploy TitanReactiveBrain on Reactive Lasna (5318007)
-  const brainFactory = new ethers.ContractFactory(brainArt.abi, brainArt.bytecode, lasnaWallet);
-  const brain = await brainFactory.deploy(
-    REACTIVE_SYSTEM_CONTRACT,
-    84532,
-    vaultAddr,
-    [84532],
-    [vaultAddr],
-    true,
-    { value: ethers.parseEther("0.05") }
-  );
-  await brain.waitForDeployment();
-  const brainAddr = await brain.getAddress();
-  console.log("TitanReactiveBrain (Reactive Lasna):", brainAddr);
+  // Step 3: Wire origin & destinations on TitanReactiveBrain and subscribe to FlowExecuted
+  const cfgTx = await brain.configureAndSubscribe(84532, vaultAddr, [84532], [vaultAddr], true);
+  const cfgRcpt = await cfgTx.wait();
+  console.log("3. Subscribed on Reactive Lasna:", `https://lasna.reactscan.net/tx/${cfgRcpt.hash}`);
 
   const out = {
     deployedAt: new Date().toISOString(),
@@ -74,6 +73,7 @@ async function main() {
       rpc: LASNA_RPC,
       systemContract: REACTIVE_SYSTEM_CONTRACT,
       titanReactiveBrain: brainAddr,
+      subscribeTxHash: cfgRcpt.hash,
       explorer: `https://lasna.reactscan.net/address/${brainAddr}`,
     },
   };

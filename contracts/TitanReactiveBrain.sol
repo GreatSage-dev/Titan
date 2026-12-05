@@ -6,11 +6,11 @@ import "./TitanInterfaces.sol";
 /// @title TitanReactiveBrain
 /// @notice Unified-state Reactive Omni smart contract running a deterministic
 ///         quantized 4 -> 6 -> 1 ReLU MLP directly inside `react(LogRecord)`.
-///         Implements Reactive IPayer (`pay` / `coverDebt`) + owner subscription control.
+///         Requests cross-chain callbacks via official Omni `ISystemContract.requestCallbackV_1_0`.
 contract TitanReactiveBrain is IReactive, IPayer {
     uint256 public constant REACTIVE_IGNORE =
         0xa65f96fc951c35ead38878e0f0b7a3c744a6f5ccc1476b313353ce31712313ad;
-    uint64 public constant CALLBACK_GAS_LIMIT = 500_000;
+    uint64 public constant CALLBACK_GAS_LIMIT = 1_000_000;
     uint256 public constant FLOW_EXECUTED_TOPIC_0 =
         uint256(keccak256("FlowExecuted(address,address,uint256,bool,uint256)"));
 
@@ -21,8 +21,8 @@ contract TitanReactiveBrain is IReactive, IPayer {
 
     address public immutable owner;
     address public immutable systemContract;
-    uint256 public immutable originChainId;
-    address public immutable originVault;
+    uint256 public originChainId;
+    address public originVault;
 
     uint256[] public destinationChainIds;
     address[] public destinationVaults;
@@ -38,7 +38,6 @@ contract TitanReactiveBrain is IReactive, IPayer {
     }
 
     mapping(address => SpenderWindow) public spenderStats;
-    /// @dev spender => windowEpoch => user => seen (prevents single-wallet Sybil spoofing)
     mapping(address => mapping(uint256 => mapping(address => bool))) public seenInEpoch;
 
     uint256 public totalEvaluations;
@@ -53,6 +52,7 @@ contract TitanReactiveBrain is IReactive, IPayer {
     );
 
     event Subscribed(uint256 indexed chainId, address indexed originContract, uint256 topic0);
+    event QuarantineReset(address indexed spender);
 
     error UnauthorizedCaller();
     error InsufficientFunds();
@@ -62,8 +62,14 @@ contract TitanReactiveBrain is IReactive, IPayer {
         _;
     }
 
+    modifier onlySystem() {
+        if (systemContract != address(0) && msg.sender != systemContract) {
+            revert UnauthorizedCaller();
+        }
+        _;
+    }
+
     /// @dev Deterministic quantized weights (scale = 1000) for 4 -> 6 -> 1 ReLU MLP.
-    ///      Inputs x = [uniqueVictims*250, outflowNorm, unverifiedFlag(0|1000), burstSpeed(0..1000)]
     function _scoreMLP(
         int256 x0,
         int256 x1,
@@ -95,49 +101,55 @@ contract TitanReactiveBrain is IReactive, IPayer {
         return v > 0 ? v : int256(0);
     }
 
-    constructor(
-        address _systemContract,
+    constructor(address _systemContract) payable {
+        owner = msg.sender;
+        systemContract = _systemContract;
+    }
+
+    receive() external payable {}
+
+    /// @notice Step 3 of Reactive Omni deployment: wire Origin/Destinations after Vault is deployed with address(this)
+    function configureAndSubscribe(
         uint256 _originChainId,
         address _originVault,
         uint256[] memory _destChainIds,
         address[] memory _destVaults,
-        bool _autoSubscribe
-    ) payable {
+        bool _subscribeNow
+    ) external onlyOwner {
+        require(_originVault != address(0), "Invalid origin vault");
         require(_destChainIds.length == _destVaults.length && _destChainIds.length > 0, "Invalid destinations");
-        owner = msg.sender;
-        systemContract = _systemContract;
+
         originChainId = _originChainId;
         originVault = _originVault;
         destinationChainIds = _destChainIds;
         destinationVaults = _destVaults;
 
-        if (_autoSubscribe && _systemContract != address(0)) {
-            _subscribeOrigin();
+        if (_subscribeNow && systemContract != address(0)) {
+            ISystemContract(systemContract).subscribe(
+                _originChainId,
+                _originVault,
+                FLOW_EXECUTED_TOPIC_0,
+                REACTIVE_IGNORE,
+                REACTIVE_IGNORE,
+                REACTIVE_IGNORE
+            );
+            emit Subscribed(_originChainId, _originVault, FLOW_EXECUTED_TOPIC_0);
         }
     }
 
-    receive() external payable {}
-
-    function _subscribeOrigin() internal {
-        ISystemContract(systemContract).subscribe(
-            originChainId,
-            originVault,
-            FLOW_EXECUTED_TOPIC_0,
-            REACTIVE_IGNORE,
-            REACTIVE_IGNORE,
-            REACTIVE_IGNORE
-        );
-        emit Subscribed(originChainId, originVault, FLOW_EXECUTED_TOPIC_0);
+    function resetSpenderState(address spender) external onlyOwner {
+        SpenderWindow storage w = spenderStats[spender];
+        w.windowEpoch += 1;
+        w.windowStart = 0;
+        w.lastEventTime = 0;
+        w.uniqueVictimCount = 0;
+        w.totalOutflow = 0;
+        w.quarantined = false;
+        w.lastRiskScore = 0;
+        emit QuarantineReset(spender);
     }
 
-    function subscribeOrigin() external onlyOwner {
-        require(systemContract != address(0), "No system contract");
-        _subscribeOrigin();
-    }
-
-    /// @notice Reactive Network IPayer fee payment called by SystemContract on Lasna/Mainnet
-    function pay(uint256 amount) external override {
-        if (msg.sender != systemContract) revert UnauthorizedCaller();
+    function pay(uint256 amount) external override onlySystem {
         if (address(this).balance < amount) revert InsufficientFunds();
         (bool ok, ) = payable(systemContract).call{value: amount}("");
         require(ok, "System payment failed");
@@ -153,7 +165,7 @@ contract TitanReactiveBrain is IReactive, IPayer {
     }
 
     /// @notice Reactive Omni entrypoint invoked automatically on every FlowExecuted log.
-    function react(LogRecord calldata log) external override {
+    function react(LogRecord calldata log) external override onlySystem {
         if (log.topic_0 != FLOW_EXECUTED_TOPIC_0) return;
         if (log._contract != originVault) return;
 
@@ -213,6 +225,16 @@ contract TitanReactiveBrain is IReactive, IPayer {
             );
 
             for (uint256 i = 0; i < destinationChainIds.length; i++) {
+                if (systemContract != address(0)) {
+                    ISystemContract(systemContract).requestCallbackV_1_0(
+                        ISystemContract.CallbackConfiguration_V_1_0({
+                            chainId: destinationChainIds[i],
+                            recipient: destinationVaults[i],
+                            gasLimit: CALLBACK_GAS_LIMIT,
+                            payload: payload
+                        })
+                    );
+                }
                 emit Callback(
                     destinationChainIds[i],
                     destinationVaults[i],

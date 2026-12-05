@@ -3,15 +3,7 @@ const { ethers } = hre;
 
 async function main() {
   const Brain = await ethers.getContractFactory("TitanReactiveBrain");
-  const dummy = "0x0000000000000000000000000000000000000001";
-  const brain = await Brain.deploy(
-    ethers.ZeroAddress,
-    84532,
-    dummy,
-    [84532, 1301],
-    [dummy, dummy],
-    false
-  );
+  const brain = await Brain.deploy(ethers.ZeroAddress);
   await brain.waitForDeployment();
 
   const cases = [];
