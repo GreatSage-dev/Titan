@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titan Live Console | Base Sepolia &amp; Reactive Lasna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body class="console-body">
+  <header class="console-header">
+    <div class="console-header-inner">
+      <a class="brand" href="/">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor" />
+          <path d="M7 8.25H17" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M12 8.25V16.75" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M8.75 13.5L12 16.75L15.25 13.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name">Titan</span>
+      </a>
+
+      <div class="console-networks" aria-label="Live network status">
+        <span class="net-status">
+          <span id="dotBase" class="status-dot"></span>
+          <span id="hdrBaseText">Base Sepolia · 84532</span>
+        </span>
+        <span class="net-status">
+          <span id="dotLasna" class="status-dot"></span>
+          <span id="hdrLasnaText">Reactive Lasna · 5318007</span>
+        </span>
+      </div>
+
+      <div class="wallet-controls">
+        <span id="walletMeta" class="wallet-meta">Not connected</span>
+        <button id="btnConnectWallet" class="btn-dark" type="button">Connect MetaMask</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="config-strip" aria-label="Deployed contract addresses">
+    <div class="config-strip-inner">
+      <div class="config-field">
+        <div class="config-label-row">
+          <label for="inputVaultAddress">TitanRouterVault (Base Sepolia · 84532)</label>
+          <a id="linkVaultExplorer" class="explorer-link disabled" href="https://sepolia.basescan.org" target="_blank" rel="noreferrer">Basescan ↗</a>
+        </div>
+        <input id="inputVaultAddress" type="text" placeholder="0x... deployed TitanRouterVault address on Base Sepolia" spellcheck="false" autocomplete="off" />
+      </div>
+
+      <div class="config-field">
+        <div class="config-label-row">
+          <label for="inputBrainAddress">TitanReactiveBrain (Reactive Lasna · 5318007)</label>
+          <a id="linkBrainExplorer" class="explorer-link disabled" href="https://lasna.reactscan.net" target="_blank" rel="noreferrer">Reactscan ↗</a>
+        </div>
+        <input id="inputBrainAddress" type="text" placeholder="0x... deployed TitanReactiveBrain address on Reactive Lasna" spellcheck="false" autocomplete="off" />
+      </div>
+
+      <button id="btnSyncContracts" class="btn-outline" type="button">Sync On-Chain</button>
+    </div>
+  </section>
+
+  <main class="console-main">
+    <div id="consoleNotice" class="console-notice">
+      <span id="noticeText">Loading network configuration and deployed contract addresses...</span>
+      <span id="lastSyncTime" class="mono tone-muted">Not synced yet</span>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Console views">
+      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="vault" type="button">Live Vault Actions</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="mlp" type="button">On-Chain MLP Inspector</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="status" type="button">Cross-Chain Status &amp; Audit</button>
+    </div>
+
+    <!-- TAB 1: LIVE VAULT ACTIONS -->
+    <section id="panel-vault" class="tab-panel" role="tabpanel">
+      <div class="console-grid">
+        <div class="actions-column">
+          <h2 class="section-heading">Live Base Sepolia Transactions</h2>
+          <p class="section-sub">
+            Sign real transactions with MetaMask against TitanRouterVault on Base Sepolia (84532).
+            Every execution emits live FlowExecuted logs monitored by TitanReactiveBrain on Reactive Lasna.
+          </p>
+
+          <div class="action-group">
+            <h3>Deposit ETH into Vault</h3>
+            <p class="action-desc">
+              Calls <code>TitanRouterVault.deposit()</code> to fund your isolated user trading balance.
+            </p>
+            <div class="form-row">
+              <input id="inDepositEth" type="number" min="0.0001" step="0.001" value="0.005" aria-label="Deposit amount in ETH" />
+              <button id="btnDeposit" class="btn-dark" type="button">Deposit ETH</button>
+            </div>
+            <div id="fbDeposit" class="inline-feedback tone-muted"></div>
+          </div>
+
+          <div class="action-group">
+            <h3>Execute Real Flow</h3>
+            <p class="action-desc">
+              Calls <code>TitanRouterVault.executeFlow(spender, amount)</code>. Quarantined spenders revert on-chain with <code>SpenderIsQuarantined</code> while verified routers clear normally.
+            </p>
+            <div class="form-stack">
+              <div>
+                <label class="field-label" for="inFlowSpender">Spender Address (Base Sepolia)</label>
+                <input id="inFlowSpender" type="text" placeholder="0x... router or spender address" spellcheck="false" autocomplete="off" />
+                <div class="spender-status-line">
+                  <span class="tone-muted">On-Chain Spender Status</span>
+                  <span id="flowSpenderState" class="tone-muted">Enter a valid 0x address</span>
+                </div>
+              </div>
+              <div>
+                <label class="field-label" for="inFlowAmount">Flow Amount (ETH)</label>
+                <div class="form-row">
+                  <input id="inFlowAmount" type="number" min="0.0001" step="0.0005" value="0.001" aria-label="Flow amount in ETH" />
+                  <button id="btnExecuteFlow" class="btn-outline" type="button">Execute Flow</button>
+                </div>
+              </div>
+            </div>
+            <div id="fbExecuteFlow" class="inline-feedback tone-muted"></div>
+          </div>
+
+          <div class="owner-controls">
+            <div class="owner-header">
+              <h3>Owner Controls</h3>
+              <span id="ownerBadge" class="mono tone-muted">Owner status unknown</span>
+            </div>
+
+            <div class="owner-sub-row">
+              <label class="field-label" for="inWhitelistSpender">Whitelist or Revoke Verified Spender</label>
+              <div class="form-stack">
+                <input id="inWhitelistSpender" type="text" placeholder="0x... spender address for setVerifiedSpender" spellcheck="false" autocomplete="off" />
+                <div class="owner-btn-pair">
+                  <button id="btnVerifySpender" class="btn-outline" type="button">Whitelist Spender</button>
+                  <button id="btnRevokeSpender" class="btn-subtle" type="button">Revoke Verified</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="owner-sub-row">
+              <label class="field-label" for="inReserveEth">Fund Segregated IPayer Callback Reserve (ETH)</label>
+              <div class="form-row">
+                <input id="inReserveEth" type="number" min="0.0005" step="0.001" value="0.005" aria-label="Callback reserve ETH" />
+                <button id="btnFundReserve" class="btn-outline" type="button">Fund Reserve</button>
+              </div>
+            </div>
+
+            <div class="owner-sub-row">
+              <label class="field-label" for="inReleaseSpender">Release Quarantined Spender</label>
+              <div class="form-row">
+                <input id="inReleaseSpender" type="text" placeholder="0x... quarantined spender address" spellcheck="false" autocomplete="off" />
+                <button id="btnReleaseQuarantine" class="btn-danger-outline" type="button">Release Quarantine</button>
+              </div>
+            </div>
+
+            <div id="fbOwner" class="inline-feedback tone-muted"></div>
+          </div>
+        </div>
+
+        <div class="telemetry-column">
+          <div class="column-head">
+            <h2>Live On-Chain State</h2>
+            <button id="btnRefreshState" class="btn-subtle" type="button">Refresh</button>
+          </div>
+          <p class="section-sub">
+            Polled directly from Base Sepolia and Reactive Lasna RPC endpoints via ethers JsonRpcProvider.
+          </p>
+
+          <div class="kv-ledger" id="onchainTelemetry">
+            <div class="kv-row">
+              <span class="kv-key">Connected Wallet Vault Balance</span>
+              <span id="telUserBalance" class="kv-val">Connect wallet</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Segregated Callback Reserve</span>
+              <span id="telCallbackReserve" class="kv-val">Not configured</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Total User Deposits</span>
+              <span id="telTotalDeposits" class="kv-val">Not configured</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Total Normal Flows Settled</span>
+              <span id="telNormalFlows" class="kv-val">Not configured</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Total Blocked Drains</span>
+              <span id="telBlockedDrains" class="kv-val">Not configured</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Reactive Brain Evaluations (Lasna)</span>
+              <span id="telBrainEvals" class="kv-val">Not configured</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Cross-Chain Quarantines Dispatched</span>
+              <span id="telBrainQuarantines" class="kv-val">Not configured</span>
+            </div>
+            <div class="kv-row">
+              <span class="kv-key">Vault Owner</span>
+              <span id="telVaultOwner" class="kv-val">Not configured</span>
+            </div>
+          </div>
+
+          <div class="receipt-section">
+            <div class="column-head">
+              <h2>Session Receipt Ledger</h2>
+              <button id="btnClearReceipts" class="btn-subtle" type="button">Clear</button>
+            </div>
+            <div id="receiptList" class="receipt-list">
+              <div class="receipt-empty">
+                No transactions submitted in this session yet. Connect MetaMask on Base Sepolia and submit a deposit, flow, or owner transaction to capture clickable Basescan receipts here.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ON-CHAIN MLP INSPECTOR -->
+    <section id="panel-mlp" class="tab-panel" role="tabpanel" hidden>
+      <div class="console-grid">
+        <div>
+          <h2 class="section-heading">Quantized 4→6→1 ReLU MLP Inspector</h2>
+          <p class="section-sub">
+            Queries <code>TitanReactiveBrain.inspectScore()</code> using fixed-point integer arithmetic (scale 1000).
+            Scores at or above 700 with at least 3 distinct victims on an unverified spender dispatch cross-chain quarantine callbacks.
+          </p>
+
+          <label class="slider-field">
+            <span class="slider-top">
+              <span>Distinct Victims in 30s Window (<code>uniqueVictims</code>)</span>
+              <strong id="valVictims" class="mono">3</strong>
+            </span>
+            <input id="inVictims" type="range" min="1" max="6" step="1" value="3" />
+          </label>
+
+          <label class="slider-field">
+            <span class="slider-top">
+              <span>Cumulative Outflow in ETH (<code>outflowETH</code>)</span>
+              <strong id="valOutflow" class="mono">1.2</strong>
+            </span>
+            <input id="inOutflow" type="range" min="0.1" max="3.0" step="0.1" value="1.2" />
+          </label>
+
+          <label class="slider-field">
+            <span class="slider-top">
+              <span>Seconds Between Victims (<code>dtSeconds</code>)</span>
+              <strong id="valDt" class="mono">2 s</strong>
+            </span>
+            <input id="inDt" type="range" min="0" max="15" step="1" value="2" />
+          </label>
+
+          <label class="checkbox-field">
+            <input id="inVerified" type="checkbox" />
+            <span>Spender is whitelisted as a Verified Protocol Router (<code>verifiedSpender</code>)</span>
+          </label>
+        </div>
+
+        <div>
+          <div class="score-summary">
+            <div>
+              <span class="tone-muted">On-Chain MLP Output Score (Threshold 700)</span>
+              <strong id="mlpResultScore" class="score-big">0 / 1000</strong>
+              <div id="mlpSource" class="source-caption">Evaluating...</div>
+            </div>
+            <div id="mlpVerdict" class="verdict-label tone-muted">PENDING</div>
+          </div>
+
+          <div id="neuronList" class="neuron-list" aria-label="Hidden layer ReLU neuron activations"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: CROSS-CHAIN STATUS & AUDIT -->
+    <section id="panel-status" class="tab-panel" role="tabpanel" hidden>
+      <div class="console-grid">
+        <div>
+          <div class="column-head">
+            <h2>Live RPC Latency &amp; Block Probe</h2>
+            <button id="btnProbeRpc" class="btn-outline" type="button">Probe Live RPCs</button>
+          </div>
+          <p class="section-sub">
+            Live JSON-RPC probes executed server-side against Base Sepolia and Reactive Lasna endpoints.
+          </p>
+          <div id="rpcStatusLedger" class="kv-ledger">
+            <div class="kv-row">
+              <span class="kv-key">Status</span>
+              <span class="kv-val">Probing endpoints...</span>
+            </div>
+          </div>
+
+          <div class="receipt-section">
+            <h2 class="section-heading">Audit &amp; Invariant Verification</h2>
+            <p class="section-sub">
+              Second-pass security and settlement audit summary recorded in <a class="explorer-link" href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">AUDIT.md ↗</a>.
+            </p>
+            <div class="kv-ledger">
+              <div class="kv-row">
+                <span class="kv-key">Hardhat Invariant Suite</span>
+                <span class="kv-val tone-green">6 / 6 passing</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Quantized MLP Accuracy Suite</span>
+                <span class="kv-val tone-green">200 / 200 scenarios</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Finding B1 (IPayer Settlement)</span>
+                <span class="kv-val tone-green">pay() + coverDebt() verified</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Finding S1 (Fund Segregation)</span>
+                <span class="kv-val tone-green">callbackReserve isolated</span>
+              </div>
+              <div class="kv-row">
+                <span class="kv-key">Finding S2 (Callback Auth)</span>
+                <span class="kv-val tone-green">onlyCallbackProxy(rvmId)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <h2 class="section-heading">Verified Reactive Omni Addresses</h2>
+          <p class="section-sub">
+            Official addresses verified against Reactive Network testnet infrastructure and active deployment config.
+          </p>
+          <div id="omniAddressLedger" class="kv-ledger">
+            <div class="kv-row">
+              <span class="kv-key">Loading registry...</span>
+              <span class="kv-val">...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Titan Live Operations Console · Base Sepolia (84532) &amp; Reactive Lasna (5318007)</span>
+    <div class="footer-links">
+      <a href="/">Landing Overview</a>
+      <a href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">AUDIT.md</a>
+      <a href="https://github.com/GreatSage-dev/Titan" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="/vendor/ethers.umd.min.js"></script>
+  <script src="/console.js"></script>
+</body>
+</html>

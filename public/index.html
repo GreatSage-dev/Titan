@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Titan | Surgical Cross-Chain Frontend Quarantine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="hero-stage">
+    <nav class="pill-nav" aria-label="Primary navigation">
+      <a class="brand" href="/">
+        <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor" />
+          <path d="M7 8.25H17" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M12 8.25V16.75" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M8.75 13.5L12 16.75L15.25 13.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <span class="brand-name">Titan</span>
+      </a>
+
+      <div class="nav-links">
+        <a href="#architecture">Architecture</a>
+        <a href="#mlp-model">On-Chain MLP</a>
+        <a href="#network-proof">Audit</a>
+        <a href="https://github.com/GreatSage-dev/Titan" target="_blank" rel="noreferrer">GitHub</a>
+      </div>
+
+      <a class="btn btn-dark" href="/console">Open Console</a>
+    </nav>
+
+    <div class="hero-inner">
+      <h1 class="hero-title">Stop hijacked frontends in 1.5 seconds</h1>
+      <p class="hero-sub">
+        In October 2026, a compromised DebugBear script inside Polymarket drained $2.7M from active wallets while the core smart contracts stayed untouched.
+        Titan executes a quantized neural network inside Reactive Omni to quarantine only the rogue spender across chains while legitimate trading remains live.
+      </p>
+
+      <div class="hero-actions">
+        <a class="btn btn-white" href="/console">Open Live Console</a>
+        <a class="btn btn-glass" href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">Read Audit Ledger</a>
+      </div>
+
+      <div class="arch-diagram" aria-label="Titan cross-chain reactive architecture">
+        <div class="arch-node">
+          <span class="arch-node-chain">Base Sepolia · 84532</span>
+          <span class="arch-node-title">Base Sepolia Vault</span>
+          <span class="arch-node-desc">Segregates user deposits from IPayer gas reserve and emits FlowExecuted logs.</span>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node arch-node-center">
+          <span class="arch-node-chain">Reactive Lasna · 5318007</span>
+          <span class="arch-node-title">Reactive Lasna 4→6→1 MLP</span>
+          <span class="arch-node-desc">Scores multi-victim outflow bursts deterministically inside Solidity react().</span>
+        </div>
+        <div class="arch-arrow" aria-hidden="true">→</div>
+        <div class="arch-node">
+          <span class="arch-node-chain">Base + Unichain · 1301</span>
+          <span class="arch-node-title">Surgical Spender Quarantine</span>
+          <span class="arch-node-desc">Dispatches authenticated callbacks that block only the rogue spender.</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="landing-main">
+    <section id="architecture" class="ledger-section" aria-labelledby="arch-heading">
+      <div class="ledger-sticky">
+        <h2 id="arch-heading">Precision circuit-breaker built directly into the execution layer</h2>
+        <p>
+          Global protocol pauses halt every honest trader during a supply-chain attack.
+          Titan isolates the exact malicious spender address through deterministic on-chain inference with zero off-chain keepers.
+        </p>
+
+        <div class="ledger-metrics">
+          <div class="metric-item">
+            <span class="metric-value">200 / 200</span>
+            <span class="metric-label">MLP verification accuracy</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-value">6 / 6</span>
+            <span class="metric-label">Hardhat audit invariants</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ledger-rows">
+        <article class="ledger-step">
+          <h3>Origin Vault on Base Sepolia</h3>
+          <p>
+            TitanRouterVault holds trader liquidity in isolated user balances while funding Reactive Network callback fees strictly from a segregated callbackReserve.
+            Every settlement through executeFlow emits a FlowExecuted log capturing the user, spender, amount, verified status, and block timestamp.
+          </p>
+          <div class="ledger-spec">
+            <span>TitanRouterVault.sol</span>
+            <span>IPayer segregated reserve</span>
+            <span>onlyCallbackProxy(rvmId)</span>
+          </div>
+        </article>
+
+        <article id="mlp-model" class="ledger-step">
+          <h3>On-Chain 4→6→1 MLP inside react()</h3>
+          <p>
+            TitanReactiveBrain subscribes directly to origin FlowExecuted events on Reactive Lasna (5318007).
+            It maintains a 30-second sliding window with per-epoch victim deduplication so single-wallet spam cannot spoof a drain, then evaluates six fixed-point ReLU neurons in pure Solidity integer arithmetic.
+          </p>
+          <div class="ledger-spec">
+            <span>Scale: 1000 fixed-point</span>
+            <span>Threshold: score ≥ 700</span>
+            <span>Quorum: ≥ 3 distinct victims</span>
+          </div>
+        </article>
+
+        <article class="ledger-step">
+          <h3>50/50 Surgical Spender Quarantine</h3>
+          <p>
+            Once an unverified spender crosses the risk threshold across three distinct victims, Reactive Omni emits authenticated Callback records to every registered destination vault.
+            The rogue spender immediately reverts with SpenderIsQuarantined while verified DEX routers stay 100% live at full throughput.
+          </p>
+          <div class="ledger-spec">
+            <span>Zero global vault pause</span>
+            <span>Base Sepolia + Unichain Sepolia</span>
+            <span>Owner releaseQuarantine()</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="network-proof" class="network-section" aria-labelledby="network-heading">
+      <div class="network-header">
+        <div>
+          <h2 id="network-heading">Verified Reactive Omni Testnet Infrastructure</h2>
+          <p>Live RPC telemetry queried directly from Reactive Lasna and Base Sepolia, paired with official Omni system addresses.</p>
+        </div>
+        <a class="btn btn-outline" href="/console">Inspect in Live Console</a>
+      </div>
+
+      <div class="network-grid">
+        <div class="network-col">
+          <span class="network-name">Reactive Lasna (5318007)</span>
+          <span id="liveLasnaStatus" class="network-live">Querying lasna-rpc.rnk.dev...</span>
+          <span class="network-address">System: 0x8888888888888888888888888888888888888888</span>
+          <a class="network-link" href="https://lasna.reactscan.net/address/0x8888888888888888888888888888888888888888" target="_blank" rel="noreferrer">View on Reactscan ↗</a>
+        </div>
+
+        <div class="network-col">
+          <span class="network-name">Base Sepolia (84532)</span>
+          <span id="liveBaseStatus" class="network-live">Querying sepolia.base.org...</span>
+          <span class="network-address">Callback Proxy: 0x476F44b11F5C942c58f4c8E3d0300E5710743585</span>
+          <a class="network-link" href="https://sepolia.basescan.org/address/0x476F44b11F5C942c58f4c8E3d0300E5710743585" target="_blank" rel="noreferrer">View on Basescan ↗</a>
+        </div>
+
+        <div class="network-col">
+          <span class="network-name">Unichain Sepolia (1301)</span>
+          <span id="liveUnichainStatus" class="network-live">Omni Destination Proxy Verified</span>
+          <span class="network-address">Callback Proxy: 0x775c9B990ADe401060B78D0e98684eEf8d2466C1</span>
+          <a class="network-link" href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">View Omni Audit Ledger ↗</a>
+        </div>
+      </div>
+
+      <div class="closing-bar">
+        <div>
+          <h2>Interact directly with deployed testnet contracts</h2>
+          <p>Connect MetaMask on Base Sepolia to deposit ETH, execute verified or unverified flows, and inspect on-chain MLP activations.</p>
+        </div>
+        <a class="btn btn-dark" href="/console">Open Live Console</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>Titan · Reactive Omni Buildathon</span>
+    <div class="footer-links">
+      <a href="/console">Live Console</a>
+      <a href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">AUDIT.md</a>
+      <a href="https://github.com/GreatSage-dev/Titan" target="_blank" rel="noreferrer">GitHub</a>
+    </div>
+  </footer>
+
+  <script src="/landing.js"></script>
+</body>
+</html>
