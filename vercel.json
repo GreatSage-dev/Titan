@@ -1,5 +1,8 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install --legacy-peer-deps",
+  "buildCommand": "npm run build:wallet",
+  "outputDirectory": "public",
   "rewrites": [
     {
       "source": "/console",

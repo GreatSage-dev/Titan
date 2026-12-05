@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/wallet-bridge.css" />
   <link rel="stylesheet" href="/styles.css" />
 </head>
 <body class="console-body">
@@ -34,8 +35,7 @@
       </div>
 
       <div class="wallet-controls">
-        <span id="walletMeta" class="wallet-meta">Not connected</span>
-        <button id="btnConnectWallet" class="btn-dark" type="button">Connect MetaMask</button>
+        <div id="rainbowkitMount" class="rainbowkit-mount"></div>
       </div>
     </div>
   </header>
@@ -80,7 +80,7 @@
           <div class="actions-column">
             <h2 class="section-heading">Send Real Base Sepolia Transactions</h2>
             <p class="section-sub">
-              Connect MetaMask to test real transactions on Base Sepolia. Every payment is watched live by Titan's AI contract on Reactive Lasna.
+              Connect your wallet with RainbowKit to test real transactions on Base Sepolia. Every payment is watched live by Titan's AI contract on Reactive Lasna.
             </p>
 
             <div class="action-group">
@@ -208,7 +208,7 @@
             </div>
             <div id="receiptList" class="receipt-list">
               <div class="receipt-empty">
-                No transactions yet. Connect MetaMask on Base Sepolia and send a deposit or payment to see live receipts here.
+                No transactions yet. Connect your wallet on Base Sepolia and send a deposit or payment to see live receipts here.
               </div>
             </div>
           </div>
@@ -345,6 +345,7 @@
   </footer>
 
   <script src="/vendor/ethers.umd.min.js"></script>
+  <script src="/vendor/wallet-bridge.js"></script>
   <script src="/console.js"></script>
 </body>
 </html>

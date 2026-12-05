@@ -665,6 +665,13 @@ button:disabled {
   gap: 12px;
 }
 
+.rainbowkit-mount {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
+
 .wallet-meta {
   font-family: var(--font-mono);
   font-size: 13px;

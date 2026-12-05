@@ -104,7 +104,7 @@ function updateReceipt(id, patch) {
 function renderReceipts() {
   const container = document.getElementById("receiptList");
   if (!state.receipts.length) {
-    container.innerHTML = `<div class="receipt-empty">No transactions submitted in this session yet. Connect MetaMask on Base Sepolia and submit a deposit, flow, or owner transaction to capture clickable Basescan receipts here.</div>`;
+    container.innerHTML = `<div class="receipt-empty">No transactions yet. Connect your wallet on Base Sepolia and send a deposit or payment to see live receipts here.</div>`;
     return;
   }
 
@@ -184,78 +184,41 @@ function updateNotice() {
 }
 
 async function ensureBaseSepolia() {
-  if (!window.ethereum) {
-    throw new Error("MetaMask (window.ethereum) was not detected in this browser.");
-  }
-  const targetHex = state.config?.networks?.baseSepolia?.chainHex || "0x14a34";
-  const targetRpc = state.config?.networks?.baseSepolia?.rpc || "https://sepolia.base.org";
-  const targetExplorer = state.config?.networks?.baseSepolia?.explorer || "https://sepolia.basescan.org";
-
-  try {
-    await window.ethereum.request({
-      method: "wallet_switchEthereumChain",
-      params: [{ chainId: targetHex }],
-    });
-  } catch (err) {
-    if (err && (err.code === 4902 || err.data?.originalError?.code === 4902)) {
-      await window.ethereum.request({
-        method: "wallet_addEthereumChain",
-        params: [
-          {
-            chainId: targetHex,
-            chainName: "Base Sepolia",
-            nativeCurrency: { name: "ETH", symbol: "ETH", decimals: 18 },
-            rpcUrls: [targetRpc],
-            blockExplorerUrls: [targetExplorer],
-          },
-        ],
-      });
-    } else {
-      throw err;
+  if (!state.walletAddress || !state.signer) {
+    if (window.__titanWalletBridge?.openConnectModal) {
+      window.__titanWalletBridge.openConnectModal();
     }
+    throw new Error("Connect your wallet using Connect Wallet first.");
   }
-}
 
-async function connectWallet() {
-  const btn = document.getElementById("btnConnectWallet");
-  const meta = document.getElementById("walletMeta");
-
-  if (!window.ethereum) {
-    meta.textContent = "MetaMask not detected";
-    setFeedback("fbDeposit", "Install MetaMask or open this console in a Web3-enabled browser to sign Base Sepolia transactions.", "tone-red");
+  const targetChainId = state.config?.networks?.baseSepolia?.chainId || 84532;
+  if (state.walletChainId === targetChainId) {
     return;
   }
 
-  try {
-    btn.disabled = true;
-    btn.textContent = "Connecting...";
-    await ensureBaseSepolia();
-
-    const browserProvider = new window.ethers.BrowserProvider(window.ethereum);
-    await browserProvider.send("eth_requestAccounts", []);
-    const signer = await browserProvider.getSigner();
-    const addr = await signer.getAddress();
-    const network = await browserProvider.getNetwork();
-    const nativeBal = await browserProvider.getBalance(addr);
-
-    state.browserProvider = browserProvider;
-    state.signer = signer;
-    state.walletAddress = addr;
-    state.walletChainId = Number(network.chainId);
-
-    btn.textContent = shortHex(addr);
-    meta.textContent = `${formatEth(nativeBal)} · Base Sepolia`;
-    updateOwnerIndicator();
-    await refreshOnChainState();
-  } catch (err) {
-    const msg = err?.shortMessage || err?.message || "Wallet connection cancelled";
-    meta.textContent = "Connection failed";
-    setFeedback("fbDeposit", escapeHtml(msg), "tone-red");
-    btn.textContent = "Connect MetaMask";
-  } finally {
-    btn.disabled = false;
+  if (window.__titanWalletBridge?.switchToBaseSepolia) {
+    await window.__titanWalletBridge.switchToBaseSepolia();
+    return;
   }
+
+  if (!window.ethereum) {
+    throw new Error("Switch your wallet network to Base Sepolia (84532).");
+  }
+  const targetHex = state.config?.networks?.baseSepolia?.chainHex || "0x14a34";
+  await window.ethereum.request({
+    method: "wallet_switchEthereumChain",
+    params: [{ chainId: targetHex }],
+  });
 }
+
+window.onTitanWalletChanged = async (payload) => {
+  state.walletAddress = payload?.address || null;
+  state.walletChainId = payload?.chainId || null;
+  state.browserProvider = payload?.browserProvider || null;
+  state.signer = payload?.signer || null;
+  updateOwnerIndicator();
+  await refreshOnChainState();
+};
 
 function updateOwnerIndicator() {
   const badge = document.getElementById("ownerBadge");
@@ -280,7 +243,7 @@ function updateOwnerIndicator() {
 
 function getWritableVault() {
   if (!state.signer || !state.walletAddress) {
-    throw new Error("Connect MetaMask on Base Sepolia first.");
+    throw new Error("Connect your wallet using Connect Wallet first.");
   }
   if (!state.vaultAddress || !window.ethers.isAddress(state.vaultAddress)) {
     throw new Error("Enter a valid Base Sepolia TitanRouterVault address in the top bar.");
@@ -412,11 +375,6 @@ async function refreshOnChainState() {
       elOwner.innerHTML = `<a href="${baseExplorerUrl(`/address/${ownerAddr}`)}" target="_blank" rel="noreferrer">${shortHex(ownerAddr)} ↗</a>`;
       elBal.textContent = userBal !== null ? formatEth(userBal) : "Connect wallet";
       updateOwnerIndicator();
-
-      if (state.walletAddress && state.browserProvider) {
-        const nativeBal = await state.browserProvider.getBalance(state.walletAddress);
-        document.getElementById("walletMeta").textContent = `${formatEth(nativeBal)} · Base Sepolia`;
-      }
     } catch {
       elReserve.textContent = "RPC read error";
       elDeposits.textContent = "RPC read error";
@@ -472,7 +430,7 @@ async function handleDeposit() {
     await ensureBaseSepolia();
     const vault = getWritableVault();
     btn.disabled = true;
-    setFeedback("fbDeposit", "Confirm deposit() in MetaMask...", "tone-ink");
+    setFeedback("fbDeposit", "Confirm deposit() in your wallet...", "tone-ink");
 
     const tx = await vault.deposit({ value: window.ethers.parseEther(amtStr) });
     const receiptId = `${Date.now()}-dep`;
@@ -531,7 +489,7 @@ async function handleExecuteFlow() {
     await ensureBaseSepolia();
     vault = getWritableVault();
     btn.disabled = true;
-    setFeedback("fbExecuteFlow", "Confirm executeFlow() in MetaMask...", "tone-ink");
+    setFeedback("fbExecuteFlow", "Confirm executeFlow() in your wallet...", "tone-ink");
 
     const tx = await vault.executeFlow(spender, window.ethers.parseEther(amtStr));
     const receiptId = `${Date.now()}-flow`;
@@ -590,7 +548,7 @@ async function handleOwnerTx(actionLabel, txBuilder, detailDesc) {
   try {
     await ensureBaseSepolia();
     vault = getWritableVault();
-    setFeedback("fbOwner", `Confirm ${actionLabel} in MetaMask...`, "tone-ink");
+    setFeedback("fbOwner", `Confirm ${actionLabel} in your wallet...`, "tone-ink");
 
     const tx = await txBuilder(vault);
     const receiptId = `${Date.now()}-own`;
@@ -839,7 +797,6 @@ function bindEvents() {
     btn.addEventListener("click", () => activateTab(btn.dataset.tab));
   });
 
-  document.getElementById("btnConnectWallet").addEventListener("click", connectWallet);
   document.getElementById("btnSyncContracts").addEventListener("click", applyConfiguredAddresses);
   document.getElementById("btnRefreshState").addEventListener("click", refreshOnChainState);
   document.getElementById("btnClearReceipts").addEventListener("click", () => {
@@ -903,30 +860,15 @@ function bindEvents() {
   });
 
   document.getElementById("btnProbeRpc").addEventListener("click", probeRpcStatus);
-
-  if (window.ethereum && typeof window.ethereum.on === "function") {
-    window.ethereum.on("accountsChanged", async (accounts) => {
-      if (!accounts || accounts.length === 0) {
-        state.walletAddress = null;
-        state.signer = null;
-        document.getElementById("btnConnectWallet").textContent = "Connect MetaMask";
-        document.getElementById("walletMeta").textContent = "Not connected";
-        updateOwnerIndicator();
-        refreshOnChainState();
-      } else {
-        await connectWallet();
-      }
-    });
-    window.ethereum.on("chainChanged", () => {
-      refreshOnChainState();
-    });
-  }
 }
 
 async function init() {
   loadSavedReceipts();
   renderReceipts();
   bindEvents();
+  if (window.__titanLatestWalletState) {
+    window.onTitanWalletChanged(window.__titanLatestWalletState);
+  }
 
   try {
     const res = await fetch("/api/config");

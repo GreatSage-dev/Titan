@@ -5,3 +5,5 @@ cache/
 *.log
 web/node_modules/
 web/dist/
+public/vendor/wallet-bridge.js
+public/vendor/wallet-bridge.css

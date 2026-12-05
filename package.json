@@ -8,11 +8,20 @@
     "test": "npx hardhat test",
     "verify:mlp": "npx hardhat run scripts/verify-mlp.mjs",
     "start:api": "node server/index.mjs",
+    "build": "node scripts/build-wallet.mjs",
+    "build:wallet": "node scripts/build-wallet.mjs",
     "deploy:live": "node scripts/deploy-live.mjs",
     "verify:live": "node scripts/post-faucet-suite.mjs"
   },
   "dependencies": {
-    "ethers": "^6.13.4"
+    "@rainbow-me/rainbowkit": "^2.2.1",
+    "@tanstack/react-query": "^5.62.0",
+    "esbuild": "^0.28.2",
+    "ethers": "^6.13.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "viem": "^2.23.6",
+    "wagmi": "^2.14.11"
   },
   "devDependencies": {
     "@nomicfoundation/hardhat-ethers": "^3.0.8",
