@@ -1,6 +1,8 @@
 # Titan
 
-**Stop hijacked dApp frontends in 1 second — surgical cross-chain spender quarantine powered by an on-chain neural network inside Reactive Omni.**
+**Freeze a hijacked wallet spender in 1 second without pausing the rest of the app.**
+
+*Powered by Reactive Omni + a live 4-to-6-to-1 neural network running directly inside `TitanReactiveBrain`.*
 
 *Track: **Reactive Meets AI** · Reactive Omni Buildathon (DoraHacks)*
 
@@ -14,14 +16,14 @@
   - **Round 3 (`1s` E2E):** 3rd victim [`0x8db81318...`](https://sepolia.basescan.org/tx/0x8db81318c07125d3f859881a49a80a15d613ed2e8ff8ee8a70f13184597cd9df) → Autonomous Quarantine Callback [`0xa16b3365...`](https://sepolia.basescan.org/tx/0xa16b3365d236354afe584fba9ce089280011786c990bd8a0b8c101c0cd7c4f91) → Post-Quarantine Normal Router Swap [`0x5eb22342...`](https://sepolia.basescan.org/tx/0x5eb223422c0295f26915454c66ce1509fa4d4551dccd54cc73b5a6b95fc3b90b)
 
 ## The Problem
-In October 2026, a compromised third-party script (DebugBear) on Polymarket drained **$2.7M** from user wallets while the core smart contracts remained completely safe. Existing defenses either guard one wallet at a time or freeze an entire protocol/pool—punishing every legitimate user.
+In October 2026, a compromised browser tag (DebugBear) on Polymarket drained **$2.7M** from user wallets while the smart contracts remained completely safe. Existing tools either warn one wallet too late or pause the entire app, blocking legitimate users.
 
-## How Titan Works (50/50 Throttle + On-Chain 4→6→1 MLP)
-1. **Origin & Destination Vault (`TitanRouterVault.sol` on Base Sepolia `84532`):** Users deposit ETH and execute flows through routers or spenders (`FlowExecuted`). Implements Reactive `IPayer` with strict segregation between `totalUserDeposits` and `callbackReserve`, plus dual authorization (`msg.sender == callbackProxy` AND `callbackSender_ == address(TitanReactiveBrain)`).
-2. **Unified-State Neural Brain (`TitanReactiveBrain.sol` on Reactive Lasna `5318007`):** Subscribes via Reactive Omni (`0x8888...8888`). Inside `react(LogRecord)`, a deterministic quantized **`4 → 6 → 1` ReLU integer MLP** scores cross-user herd telemetry (`uniqueVictims`, `outflowVelocity`, `unverifiedFlag`, `burstCompression`) with 30-second sliding-window epoch rollover and per-epoch anti-Sybil wallet deduplication.
-3. **Surgical Cross-Chain Quarantine (`requestCallbackV_1_0`):**
-   - **Brake:** When `>= 3` distinct victims hit an unverified spender and the on-chain MLP scores `>= 700` (`1000/1000` in live rounds), Reactive Omni dispatches `quarantineSpender(...)` in **1–2 seconds**, reverting Victim 4+ with `SpenderIsQuarantined`.
-   - **Accelerator:** Legitimate verified DEX routers continue settling at 100% uptime with zero pause and zero off-chain keepers.
+## How Titan Works (One Bad Spender Stops, Normal Users Never Pause)
+1. **Vault (`TitanRouterVault.sol` on Base Sepolia `84532`):** Users deposit ETH and pay through routers or spenders (`FlowExecuted`). Keeps user deposits strictly separate from callback fee reserves (`IPayer`) and accepts block commands only from Reactive Omni + Titan's deployed brain contract.
+2. **Neural Brain (`TitanReactiveBrain.sol` on Reactive Lasna `5318007`):** Listens via Reactive Omni (`0x8888...8888`). Inside `react(LogRecord)`, a quantized `4->6->1` neural network scores sudden cross-user drain bursts (`uniqueVictims`, `outflowVelocity`, `unverifiedFlag`, `burstCompression`) with 30-second sliding-window resets and anti-Sybil checks.
+3. **1-Second Automatic Block (`requestCallbackV_1_0`):**
+   - **Brake:** Once `>= 3` distinct victims hit an unverified spender and the risk score hits `>= 700` (`1000/1000` in live rounds), Reactive Omni sends `quarantineSpender(...)` in **1–2 seconds**, blocking Victim 4+ with `SpenderIsQuarantined`.
+   - **Accelerator:** Verified routers keep settling at full speed with zero downtime and zero manual bots.
 
 ## Local Verification & Quickstart
 ```bash

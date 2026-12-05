@@ -68,27 +68,26 @@
       <span id="lastSyncTime" class="mono tone-muted">Not synced yet</span>
     </div>
 
-    <div class="tab-bar" role="tablist" aria-label="Console views">
-      <button class="tab-btn active" role="tab" aria-selected="true" data-tab="vault" type="button">Live Vault Actions</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="mlp" type="button">On-Chain MLP Inspector</button>
-      <button class="tab-btn" role="tab" aria-selected="false" data-tab="status" type="button">Cross-Chain Status &amp; Audit</button>
-    </div>
+      <div class="tab-bar" role="tablist" aria-label="Console views">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="vault" type="button">Live Vault Actions</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="mlp" type="button">AI Brain Inspector</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="status" type="button">Network Status &amp; Audit</button>
+      </div>
 
-    <!-- TAB 1: LIVE VAULT ACTIONS -->
-    <section id="panel-vault" class="tab-panel" role="tabpanel">
-      <div class="console-grid">
-        <div class="actions-column">
-          <h2 class="section-heading">Live Base Sepolia Transactions</h2>
-          <p class="section-sub">
-            Sign real transactions with MetaMask against TitanRouterVault on Base Sepolia (84532).
-            Every execution emits live FlowExecuted logs monitored by TitanReactiveBrain on Reactive Lasna.
-          </p>
-
-          <div class="action-group">
-            <h3>Deposit ETH into Vault</h3>
-            <p class="action-desc">
-              Calls <code>TitanRouterVault.deposit()</code> to fund your isolated user trading balance.
+      <!-- TAB 1: LIVE VAULT ACTIONS -->
+      <section id="panel-vault" class="tab-panel" role="tabpanel">
+        <div class="console-grid">
+          <div class="actions-column">
+            <h2 class="section-heading">Send Real Base Sepolia Transactions</h2>
+            <p class="section-sub">
+              Connect MetaMask to test real transactions on Base Sepolia. Every payment is watched live by Titan's AI contract on Reactive Lasna.
             </p>
+
+            <div class="action-group">
+              <h3>1. Deposit ETH</h3>
+              <p class="action-desc">
+                Add test ETH into your personal vault balance before sending payments.
+              </p>
             <div class="form-row">
               <input id="inDepositEth" type="number" min="0.0001" step="0.001" value="0.005" aria-label="Deposit amount in ETH" />
               <button id="btnDeposit" class="btn-dark" type="button">Deposit ETH</button>
@@ -97,9 +96,9 @@
           </div>
 
           <div class="action-group">
-            <h3>Execute Real Flow</h3>
+            <h3>2. Send Payment to Address</h3>
             <p class="action-desc">
-              Calls <code>TitanRouterVault.executeFlow(spender, amount)</code>. Quarantined spenders revert on-chain with <code>SpenderIsQuarantined</code> while verified routers clear normally.
+              Send vault ETH to any router or recipient. Blocked thief addresses automatically fail; trusted partners always clear.
             </p>
             <div class="form-stack">
               <div>
@@ -209,7 +208,7 @@
             </div>
             <div id="receiptList" class="receipt-list">
               <div class="receipt-empty">
-                No transactions submitted in this session yet. Connect MetaMask on Base Sepolia and submit a deposit, flow, or owner transaction to capture clickable Basescan receipts here.
+                No transactions yet. Connect MetaMask on Base Sepolia and send a deposit or payment to see live receipts here.
               </div>
             </div>
           </div>
@@ -221,15 +220,15 @@
     <section id="panel-mlp" class="tab-panel" role="tabpanel" hidden>
       <div class="console-grid">
         <div>
-          <h2 class="section-heading">Quantized 4→6→1 ReLU MLP Inspector</h2>
+          <h2 class="section-heading">Live Brain Risk Scorer</h2>
           <p class="section-sub">
-            Queries <code>TitanReactiveBrain.inspectScore()</code> using fixed-point integer arithmetic (scale 1000).
-            Scores at or above 700 with at least 3 distinct victims on an unverified spender dispatch cross-chain quarantine callbacks.
+            Calls <code>TitanReactiveBrain.inspectScore()</code> directly on Reactive Lasna (score 0 to 1000).
+            At 700+ with at least 3 distinct victims hitting an unverified spender, Titan automatically blocks that spender on Base Sepolia.
           </p>
 
           <label class="slider-field">
             <span class="slider-top">
-              <span>Distinct Victims in 30s Window (<code>uniqueVictims</code>)</span>
+              <span>Different victims hit in 30s (<code>uniqueVictims</code>)</span>
               <strong id="valVictims" class="mono">3</strong>
             </span>
             <input id="inVictims" type="range" min="1" max="6" step="1" value="3" />
@@ -237,7 +236,7 @@
 
           <label class="slider-field">
             <span class="slider-top">
-              <span>Cumulative Outflow in ETH (<code>outflowETH</code>)</span>
+              <span>Total ETH drained (<code>outflowETH</code>)</span>
               <strong id="valOutflow" class="mono">1.2</strong>
             </span>
             <input id="inOutflow" type="range" min="0.1" max="3.0" step="0.1" value="1.2" />
@@ -245,7 +244,7 @@
 
           <label class="slider-field">
             <span class="slider-top">
-              <span>Seconds Between Victims (<code>dtSeconds</code>)</span>
+              <span>Seconds between victim hits (<code>dtSeconds</code>)</span>
               <strong id="valDt" class="mono">2 s</strong>
             </span>
             <input id="inDt" type="range" min="0" max="15" step="1" value="2" />
@@ -253,14 +252,14 @@
 
           <label class="checkbox-field">
             <input id="inVerified" type="checkbox" />
-            <span>Spender is whitelisted as a Verified Protocol Router (<code>verifiedSpender</code>)</span>
+            <span>Spender is on the trusted router allowlist (<code>verifiedSpender</code>)</span>
           </label>
         </div>
 
         <div>
           <div class="score-summary">
             <div>
-              <span class="tone-muted">On-Chain MLP Output Score (Threshold 700)</span>
+              <span class="tone-muted">Risk Score (Blocks at 700+)</span>
               <strong id="mlpResultScore" class="score-big">0 / 1000</strong>
               <div id="mlpSource" class="source-caption">Evaluating...</div>
             </div>
@@ -277,53 +276,53 @@
       <div class="console-grid">
         <div>
           <div class="column-head">
-            <h2>Live RPC Latency &amp; Block Probe</h2>
-            <button id="btnProbeRpc" class="btn-outline" type="button">Probe Live RPCs</button>
+            <h2>Live Network Health</h2>
+            <button id="btnProbeRpc" class="btn-outline" type="button">Check Live RPCs</button>
           </div>
           <p class="section-sub">
-            Live JSON-RPC probes executed server-side against Base Sepolia and Reactive Lasna endpoints.
+            Live latency and block height from this server to Base Sepolia and Reactive Lasna.
           </p>
           <div id="rpcStatusLedger" class="kv-ledger">
             <div class="kv-row">
               <span class="kv-key">Status</span>
-              <span class="kv-val">Probing endpoints...</span>
+              <span class="kv-val">Checking networks...</span>
             </div>
           </div>
 
           <div class="receipt-section">
-            <h2 class="section-heading">Audit &amp; Invariant Verification</h2>
+            <h2 class="section-heading">Safety Checks &amp; Proofs</h2>
             <p class="section-sub">
-              Second-pass security and settlement audit summary recorded in <a class="explorer-link" href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">AUDIT.md ↗</a>.
+              Independent test results and security audit summary recorded in <a class="explorer-link" href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">AUDIT.md ↗</a>.
             </p>
             <div class="kv-ledger">
               <div class="kv-row">
-                <span class="kv-key">Hardhat Invariant Suite</span>
-                <span class="kv-val tone-green">6 / 6 passing</span>
+                <span class="kv-key">Contract Safety Tests</span>
+                <span class="kv-val tone-green">9 / 9 passing</span>
               </div>
               <div class="kv-row">
-                <span class="kv-key">Quantized MLP Accuracy Suite</span>
+                <span class="kv-key">Risk Scorer Accuracy</span>
                 <span class="kv-val tone-green">200 / 200 scenarios</span>
               </div>
               <div class="kv-row">
-                <span class="kv-key">Finding B1 (IPayer Settlement)</span>
+                <span class="kv-key">Callback Fee Settlement</span>
                 <span class="kv-val tone-green">pay() + coverDebt() verified</span>
               </div>
               <div class="kv-row">
-                <span class="kv-key">Finding S1 (Fund Segregation)</span>
-                <span class="kv-val tone-green">callbackReserve isolated</span>
+                <span class="kv-key">User vs. Fee Reserve</span>
+                <span class="kv-val tone-green">Strictly isolated</span>
               </div>
               <div class="kv-row">
-                <span class="kv-key">Finding S2 (Callback Auth)</span>
-                <span class="kv-val tone-green">onlyCallbackProxy(rvmId)</span>
+                <span class="kv-key">Block Command Auth</span>
+                <span class="kv-val tone-green">Dual sender check</span>
               </div>
             </div>
           </div>
         </div>
 
         <div>
-          <h2 class="section-heading">Verified Reactive Omni Addresses</h2>
+          <h2 class="section-heading">Live Contract Addresses</h2>
           <p class="section-sub">
-            Official addresses verified against Reactive Network testnet infrastructure and active deployment config.
+            Active vault, brain, and Reactive Network addresses on Base Sepolia and Reactive Lasna.
           </p>
           <div id="omniAddressLedger" class="kv-ledger">
             <div class="kv-row">

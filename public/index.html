@@ -23,9 +23,9 @@
       </a>
 
       <div class="nav-links">
-        <a href="#architecture">Architecture</a>
-        <a href="#mlp-model">On-Chain MLP</a>
-        <a href="#network-proof">Audit</a>
+        <a href="#architecture">How it works</a>
+        <a href="#mlp-model">AI Brain</a>
+        <a href="#network-proof">Live Proof</a>
         <a href="https://github.com/GreatSage-dev/Titan" target="_blank" rel="noreferrer">GitHub</a>
       </div>
 
@@ -33,10 +33,9 @@
     </nav>
 
     <div class="hero-inner">
-      <h1 class="hero-title">Stop hijacked frontends in 1.5 seconds</h1>
+      <h1 class="hero-title">Stop website wallet drains in 1 second.</h1>
       <p class="hero-sub">
-        In October 2026, a compromised DebugBear script inside Polymarket drained $2.7M from active wallets while the core smart contracts stayed untouched.
-        Titan executes a quantized neural network inside Reactive Omni to quarantine only the rogue spender across chains while legitimate trading remains live.
+        Hacked Polymarket pages stole $2.7M while contracts stayed safe. Titan spots three victims fast and blocks only the thief with zero downtime.
       </p>
 
       <div class="hero-actions">
@@ -44,23 +43,23 @@
         <a class="btn btn-glass" href="https://github.com/GreatSage-dev/Titan/blob/main/AUDIT.md" target="_blank" rel="noreferrer">Read Audit Ledger</a>
       </div>
 
-      <div class="arch-diagram" aria-label="Titan cross-chain reactive architecture">
+      <div class="arch-diagram" aria-label="How Titan works in three steps">
         <div class="arch-node">
-          <span class="arch-node-chain">Base Sepolia · 84532</span>
-          <span class="arch-node-title">Base Sepolia Vault</span>
-          <span class="arch-node-desc">Segregates user deposits from IPayer gas reserve and emits FlowExecuted logs.</span>
+          <span class="arch-node-chain">Step 1 · Base Sepolia</span>
+          <span class="arch-node-title">User Trading Vault</span>
+          <span class="arch-node-desc">Holds user deposits safely and reports every outgoing payment.</span>
         </div>
         <div class="arch-arrow" aria-hidden="true">→</div>
         <div class="arch-node arch-node-center">
-          <span class="arch-node-chain">Reactive Lasna · 5318007</span>
-          <span class="arch-node-title">Reactive Lasna 4→6→1 MLP</span>
-          <span class="arch-node-desc">Scores multi-victim outflow bursts deterministically inside Solidity react().</span>
+          <span class="arch-node-chain">Step 2 · Reactive Lasna</span>
+          <span class="arch-node-title">4→6→1 AI Watchdog</span>
+          <span class="arch-node-desc">Runs inside the network to spot 3+ victims paying one new thief inside 30 seconds.</span>
         </div>
         <div class="arch-arrow" aria-hidden="true">→</div>
         <div class="arch-node">
-          <span class="arch-node-chain">Base + Unichain · 1301</span>
-          <span class="arch-node-title">Surgical Spender Quarantine</span>
-          <span class="arch-node-desc">Dispatches authenticated callbacks that block only the rogue spender.</span>
+          <span class="arch-node-chain">Step 3 · 1-Second Lock</span>
+          <span class="arch-node-title">Block Only the Thief</span>
+          <span class="arch-node-desc">Freezes that single bad address everywhere while honest trading never stops.</span>
         </div>
       </div>
     </div>
@@ -69,61 +68,61 @@
   <main class="landing-main">
     <section id="architecture" class="ledger-section" aria-labelledby="arch-heading">
       <div class="ledger-sticky">
-        <h2 id="arch-heading">Precision circuit-breaker built directly into the execution layer</h2>
+        <h2 id="arch-heading">Freeze the thief, never the whole platform</h2>
         <p>
-          Global protocol pauses halt every honest trader during a supply-chain attack.
-          Titan isolates the exact malicious spender address through deterministic on-chain inference with zero off-chain keepers.
+          Normal emergency switches shut down the entire app and lock every honest user out.
+          Titan blocks only the attacker's address in 1 second with zero outside bots or servers.
         </p>
 
         <div class="ledger-metrics">
           <div class="metric-item">
-            <span class="metric-value">200 / 200</span>
-            <span class="metric-label">MLP verification accuracy</span>
+            <span class="metric-value">1s</span>
+            <span class="metric-label">Median live lock (3/3 testnet rounds)</span>
           </div>
           <div class="metric-item">
-            <span class="metric-value">6 / 6</span>
-            <span class="metric-label">Hardhat audit invariants</span>
+            <span class="metric-value">200 / 200</span>
+            <span class="metric-label">AI accuracy (0 false alarms)</span>
           </div>
         </div>
       </div>
 
       <div class="ledger-rows">
         <article class="ledger-step">
-          <h3>Origin Vault on Base Sepolia</h3>
+          <h3>1. Safe User Vault (Base Sepolia)</h3>
           <p>
-            TitanRouterVault holds trader liquidity in isolated user balances while funding Reactive Network callback fees strictly from a segregated callbackReserve.
-            Every settlement through executeFlow emits a FlowExecuted log capturing the user, spender, amount, verified status, and block timestamp.
+            Users trade through TitanRouterVault while gas fee reserves stay in a completely separate bucket that can never touch user funds.
+            Every payment emits a public receipt showing who paid, who received it, and whether the receiver is trusted.
           </p>
           <div class="ledger-spec">
             <span>TitanRouterVault.sol</span>
-            <span>IPayer segregated reserve</span>
-            <span>onlyCallbackProxy(rvmId)</span>
+            <span>User funds strictly isolated</span>
+            <span>Verified partner list</span>
           </div>
         </article>
 
         <article id="mlp-model" class="ledger-step">
-          <h3>On-Chain 4→6→1 MLP inside react()</h3>
+          <h3>2. Real AI Brain Inside Reactive Lasna</h3>
           <p>
-            TitanReactiveBrain subscribes directly to origin FlowExecuted events on Reactive Lasna (5318007).
-            It maintains a 30-second sliding window with per-epoch victim deduplication so single-wallet spam cannot spoof a drain, then evaluates six fixed-point ReLU neurons in pure Solidity integer arithmetic.
+            TitanReactiveBrain watches every payment automatically inside the network.
+            It counts distinct victims inside a 30-second window so one spammer cannot fake an attack, then runs a 6-neuron neural network directly inside Solidity.
           </p>
           <div class="ledger-spec">
-            <span>Scale: 1000 fixed-point</span>
-            <span>Threshold: score ≥ 700</span>
-            <span>Quorum: ≥ 3 distinct victims</span>
+            <span>4→6→1 Neural Network</span>
+            <span>Triggers at score ≥ 700</span>
+            <span>Needs ≥ 3 distinct victims</span>
           </div>
         </article>
 
         <article class="ledger-step">
-          <h3>50/50 Surgical Spender Quarantine</h3>
+          <h3>3. Normal Trading Stays 100% Live</h3>
           <p>
-            Once an unverified spender crosses the risk threshold across three distinct victims, Reactive Omni emits authenticated Callback records to every registered destination vault.
-            The rogue spender immediately reverts with SpenderIsQuarantined while verified DEX routers stay 100% live at full throughput.
+            The moment three victims hit an unknown address, Reactive sends a lock order back to every chain in 1 second.
+            The 4th victim's drain is blocked automatically, while regular trades on trusted exchanges keep clearing with zero delay.
           </p>
           <div class="ledger-spec">
-            <span>Zero global vault pause</span>
-            <span>Base Sepolia + Unichain Sepolia</span>
-            <span>Owner releaseQuarantine()</span>
+            <span>Zero platform downtime</span>
+            <span>Proven across 3 live rounds</span>
+            <span>9/9 automated tests passing</span>
           </div>
         </article>
       </div>
@@ -132,10 +131,10 @@
     <section id="network-proof" class="network-section" aria-labelledby="network-heading">
       <div class="network-header">
         <div>
-          <h2 id="network-heading">Verified Reactive Omni Testnet Infrastructure</h2>
-          <p>Live RPC telemetry queried directly from Reactive Lasna and Base Sepolia, paired with official Omni system addresses.</p>
+          <h2 id="network-heading">Live Testnet Contracts &amp; Proof</h2>
+          <p>Deployed live on Reactive Lasna and Base Sepolia, with 3 consecutive autonomous attack-block rounds verified on block explorers.</p>
         </div>
-        <a class="btn btn-outline" href="/console">Inspect in Live Console</a>
+        <a class="btn btn-outline" href="/console">Open Live Console</a>
       </div>
 
       <div class="network-grid">

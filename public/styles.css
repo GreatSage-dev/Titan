@@ -32,6 +32,7 @@ html,
 body {
   margin: 0;
   padding: 0;
+  max-width: 100%;
   background: var(--ground);
   color: var(--ink);
   font-family: var(--font-ui);
@@ -318,6 +319,7 @@ button:disabled {
 }
 
 .arch-node {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -370,10 +372,14 @@ button:disabled {
 
 .ledger-section {
   display: grid;
-  grid-template-columns: 5fr 6fr;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
   gap: 64px;
   align-items: start;
   padding: 76px 0 80px;
+}
+
+.ledger-section > * {
+  min-width: 0;
 }
 
 .ledger-sticky {
@@ -488,12 +494,13 @@ button:disabled {
 
 .network-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--hairline);
   border-bottom: 1px solid var(--hairline);
 }
 
 .network-col {
+  min-width: 0;
   padding: 28px 24px 28px 0;
   display: flex;
   flex-direction: column;
@@ -676,12 +683,13 @@ button:disabled {
   margin: 0 auto;
   padding: 16px 24px;
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
   gap: 16px 24px;
   align-items: end;
 }
 
 .config-field {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -702,6 +710,8 @@ button:disabled {
   font-weight: 500;
   color: var(--sky-deep);
   text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (hover: hover) {
@@ -770,9 +780,13 @@ button:disabled {
 /* Console Grids (Open Ground + Hairlines, Zero Box Soup) */
 .console-grid {
   display: grid;
-  grid-template-columns: 1fr 1.05fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
   gap: 56px;
   align-items: start;
+}
+
+.console-grid > * {
+  min-width: 0;
 }
 
 .column-head {
@@ -1186,12 +1200,32 @@ input::placeholder {
 
 @media (max-width: 640px) {
   .hero-stage {
-    padding: 16px 16px 64px;
+    padding: 14px 14px 56px;
   }
 
   .pill-nav {
-    margin-bottom: 48px;
-    padding: 8px 8px 8px 16px;
+    margin-bottom: 40px;
+    padding: 8px 10px 8px 14px;
+    gap: 10px;
+  }
+
+  .pill-nav .btn {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+
+  .hero-title {
+    font-size: 32px;
+  }
+
+  .hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    white-space: normal;
   }
 
   .landing-main,
@@ -1199,8 +1233,40 @@ input::placeholder {
   .console-header-inner,
   .config-strip-inner,
   .site-footer {
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .console-header-inner {
+    gap: 10px;
+  }
+
+  .wallet-controls .btn-dark {
+    padding: 9px 14px;
+    font-size: 13px;
+  }
+
+  .ledger-sticky,
+  .ledger-rows,
+  .actions-column,
+  .telemetry-column,
+  .config-field,
+  .kv-row,
+  .kv-val,
+  .kv-key {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .kv-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .kv-val {
+    text-align: left;
+    word-break: break-all;
   }
 
   .tab-bar {
@@ -1212,6 +1278,7 @@ input::placeholder {
   .tab-btn {
     border-radius: 12px;
     text-align: left;
+    white-space: normal;
   }
 
   .form-row {
